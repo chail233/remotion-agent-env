@@ -1,20 +1,20 @@
-# scripts/ — 项目外 CLI 脚本
+# scripts/ — 素材、配音和批量预览
 
-纯 Node 脚本，**不是 Remotion 组件**，不 import 本库任何文件。接入新项目时拷到项目根目录运行。
+在项目根目录运行这些 Node 脚本，生成素材、配音时间轴或预览帧。
 
 网络注意：本机直连部分境外源（如 raw.githubusercontent.com）会报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`（代理 TLS 拦截），加 `NODE_OPTIONS=--use-system-ca` 前缀即用系统证书解决；iconify.design 实测直连无碍。
 
 | 编号 | 文件 | 说明 |
 |---|---|---|
 | scripts/01 | stills.mjs | 打包一次、批量渲染指定帧预览图 |
-| scripts/02 | fetch-icons.mjs | 从 Iconify 拉取开源图标 SVG + 许可登记（配 media/01 Icon） |
-| scripts/03 | fetch-lottie.mjs | 下载 Lottie JSON 动画 + 来源/许可登记（配 media/02 LottieAnim） |
-| scripts/04 | make-textures.mjs | seed 确定性生成背景/装饰纹理 SVG（配 media/03 Texture） |
+| scripts/02 | fetch-icons.mjs | 从 Iconify 拉取开源图标 SVG + 许可登记 |
+| scripts/03 | fetch-lottie.mjs | 下载 Lottie JSON 动画 + 来源/许可登记 |
+| scripts/04 | make-textures.mjs | seed 确定性生成背景/装饰纹理 SVG |
 | scripts/05 | fetch-sfx.mjs | 从 Lots of Sounds 免 key API 下载 CC0 音效 mp3 + 许可登记 |
 | scripts/06 | gen-vo.mjs | 逐场配音 + 词级时间戳 + 标点感知字幕切分（msedge-tts，免 key） |
 | scripts/07 | build-vo-timeline.mjs | 把配音元数据排成场景时间轴，生成 SCENES/CAPS/WORDS/BEATS 的 TS 模块 |
 
-音频合成脚本（原 make-audio / make-jsfx）已移除：音效按每条视频自选来源，见 `audio/AGENTS.md` 03 节。jsfxr 依赖仍声明在 package.json，供自写音效合成脚本使用；旧脚本可从本仓 git 历史找回。
+`jsfxr` 依赖供自写音效合成脚本使用。
 
 ## 01 stills.mjs — 批量抽帧预览
 
@@ -31,7 +31,7 @@ node scripts/stills.mjs --entry src/index.ts --comp Main [--scale 0.5] [--out ou
 node scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react [--out public] [--force]
 ```
 
-从 `api.iconify.design` 逐个下载 SVG 到 `public/icons/<prefix>-<name>.svg`，并把每个图标集的名称/SPDX 许可合并登记进 `public/icons/licenses.json`（多次调用累积；重复文件默认跳过）。选型浏览 https://icon-sets.iconify.design 。渲染端用 `media/01 Icon.tsx` 单色上色，多色图标直接 `<Img>`。**消费前查一眼 licenses.json 的 license 字段**。
+从 `api.iconify.design` 逐个下载 SVG 到 `public/icons/<prefix>-<name>.svg`，并把每个图标集的名称/SPDX 许可合并登记进 `public/icons/licenses.json`（多次调用累积；重复文件默认跳过）。选型浏览 https://icon-sets.iconify.design 。在合成中用 `<Img src={staticFile("icons/图标.svg")} />` 加载。**消费前查一眼 licenses.json 的 license 字段**。
 
 ## 03 fetch-lottie.mjs — 下载 Lottie 动画
 
@@ -39,7 +39,7 @@ node scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react
 node scripts/fetch-lottie.mjs --url <json直链> --name pulse-dot --license "Lottie Files License" [--out public] [--credit 出处]
 ```
 
-下载 → 校验 Lottie 必需字段（v/fr/ip/op/layers）→ 存 `public/lottie/<name>.json`，来源/许可/帧数登记进 `public/lottie/manifest.json`。一次一个动画、清单累积；`--license` 不传会标 UNSET 并警告，正式使用必须补。渲染端用 `media/02 LottieAnim.tsx`。
+下载 → 校验 Lottie 必需字段（v/fr/ip/op/layers）→ 存 `public/lottie/<name>.json`，来源/许可/帧数登记进 `public/lottie/manifest.json`。一次一个动画、清单累积；`--license` 不传会标 UNSET 并警告，正式使用必须补。在合成中用 `@remotion/lottie` 播放。
 
 ## 04 make-textures.mjs — 程序化纹理
 
@@ -48,7 +48,7 @@ node scripts/make-textures.mjs [--kinds mesh,halftone,contour,stripes,stars,grid
   [--palette "#07080C,#FFB35C,#6FA8FF"] [--w 1920 --h 1080] [--prefix cinema-] [--out public/textures]
 ```
 
-零依赖纯 SVG 生成，7 种纹理：`mesh`（多团模糊色斑渐变底）、`halftone`（波纹圆点阵）、`contour`（等高线）、`stripes`（斜条纹）、`stars`（星点尘埃场）、`grid`（蓝图方格，透明底）、`noise`（220px 胶片颗粒 tile）。同 seed 同产物（mulberry32），`public/textures/manifest.json` 记录参数；换 `--seed`/`--palette` 出变体。渲染端用 `media/03 Texture.tsx`（noise 用 `repeat="tile"`，其余 cover）。要新纹理种类：在脚本的 `gens` 表里加一个生成函数即可，其余（参数/落盘/清单）都是现成的；脚本本身也鼓励拷出去改。
+零依赖纯 SVG 生成，7 种纹理：`mesh`（多团模糊色斑渐变底）、`halftone`（波纹圆点阵）、`contour`（等高线）、`stripes`（斜条纹）、`stars`（星点尘埃场）、`grid`（蓝图方格，透明底）、`noise`（220px 胶片颗粒 tile）。同 seed 同产物（mulberry32），`public/textures/manifest.json` 记录参数；换 `--seed`/`--palette` 出变体。用 CSS 背景加载纹理，noise 可平铺，其余可用 `background-size: cover`。要新纹理种类：在脚本的 `gens` 表里加一个生成函数即可，其余（参数/落盘/清单）都是现成的；脚本本身也鼓励拷出去改。
 
 ## 05 fetch-sfx.mjs — 下载 CC0 音效样本
 
@@ -67,7 +67,7 @@ node scripts/fetch-sfx.mjs --id fs-11587 --name microwave-ding               # �
 | `--out` / `--force` / `--list` | 输出根目录 / 覆盖 / 只列不下载 |
 
 - 来源 Lots of Sounds 免 key 样本 API（https://github.com/lotsofsounds/free-sound-effects-api），样本集 **CC0 免署名**；来源与日期登记进 `public/sfx/licenses.json`（累积）
-- 产物是 **mp3**：`<Sfx>` 只认 .wav，mp3 用 `<Audio src={staticFile("sfx/x.mp3")}/>` 播；长于 2s 的样本也走 `<Audio>`（`Sfx` 的 120 帧窗口会截断）
+- 在合成中用 `<Audio src={staticFile("sfx/x.mp3")} />` 播放 MP3 样本
 - 网络注意：文件 CDN（files.lotsofsounds.com，CloudFront）在部分网络 TLS 握手慢，脚本已内置 30s 超时 × 3 次重试；API 主机直连无碍
 - 更多全目录检索/下载需其付费 key（`x-api-key`），本脚本不涉及；更大的 CC0 库还有 Kenney（整包 zip）、Freesound（需 OAuth key）
 
@@ -119,7 +119,7 @@ node scripts/build-vo-timeline.mjs [--meta public/vo/meta.json] [--out src/vo.ts
 | `SCENES` | `{ id, title, start, dur, lead, tail, voF }[]` |
 | `VO_SEQ` | `{ id, from }[]`：每场配音的全局起点 |
 | `CAPS` | `[起帧, 止帧, 文本][]`：字幕 |
-| `WORDS` | `[文本, 起帧, 止帧][]`：词级时间，配 `text/07 Karaoke` |
+| `WORDS` | `[文本, 起帧, 止帧][]`：词级时间 |
 | `BEATS` | `Record<场景id, Record<锚点名, 场景本地帧>>`：由词 token 自动对齐 |
 
 - 默认参数：`lead=26`、`tail=46`、`transition=20` 帧；最后一场转场恒为 0

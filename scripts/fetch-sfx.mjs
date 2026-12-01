@@ -3,9 +3,9 @@
 // 纯 Node（18+，内置 fetch）。来源：https://github.com/lotsofsounds/free-sound-effects-api
 // （样本集 CC0、无需 API key；全目录检索/下载需付费 key，本脚本只用免 key 端点）。
 // 用法：
-//   node remotion-components/scripts/fetch-sfx.mjs --q "notification ding" --name ding
-//   node remotion-components/scripts/fetch-sfx.mjs --q "whoosh transition" --list      # 只看搜索结果不下载
-//   node remotion-components/scripts/fetch-sfx.mjs --id fs-11587 --name microwave-ding
+//   node scripts/fetch-sfx.mjs --q "notification ding" --name ding
+//   node scripts/fetch-sfx.mjs --q "whoosh transition" --list      # 只看搜索结果不下载
+//   node scripts/fetch-sfx.mjs --id fs-11587 --name microwave-ding
 // 参数：
 //   --q        搜索词（与 --id 二选一）
 //   --tags     逗号分隔标签，可与 --q 同用

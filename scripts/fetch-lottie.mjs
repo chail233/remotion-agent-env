@@ -3,11 +3,10 @@
 // 纯 Node（18+，内置 fetch），无第三方依赖。生成的素材按需再生成，不进 git（.gitignore 已排除 public/lottie）。
 //
 // 用法（一次一个动画，多个就多跑几次，清单会累积）：
-//   node remotion-components/scripts/fetch-lottie.mjs --url <lottie-json 的直链> --name pulse-dot --license MIT
+//   node scripts/fetch-lottie.mjs --url <lottie-json 的直链> --name pulse-dot --license MIT
 //
 // 素材来源：https://lottiefiles.com 免费区（逐个动画页上标许可，常见 Lottie Files License / CC0，须逐条登记）、
 // 自制（Bodymovin/AE 导出，license 填 proprietary-self）。
-// 渲染端配套组件：remotion-components/media/02 LottieAnim.tsx。
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

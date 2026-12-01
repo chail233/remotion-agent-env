@@ -1,5 +1,7 @@
 # 动效工作台：成片交付后的可视化微调
 
+> **RemotionEnv 使用说明**：这里的工作台与运行命令来自上游 video-shotcraft。当前项目使用 Remotion Studio 预览，通过 `npm run dev` 启动。
+
 `workbench/` 是一个剪映式的浏览器工作台（多轨时间线 + 素材库 + 属性面板 + Remotion
 实时预览 + 一键导出），从系列姊妹项目 video-talkcraft 的 `workbench/` 移植而来。
 skill 渲出成片后**主动打开它**，用户不用回到代码里改 tsx 就能：挪一个镜头、拉长一段

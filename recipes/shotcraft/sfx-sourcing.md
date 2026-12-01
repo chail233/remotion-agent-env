@@ -1,5 +1,7 @@
 # Freesound 音效选材
 
+> **RemotionEnv 使用说明**：文中的 `assets/scripts/sfx-source.py` 是上游工具。当前项目可用 `scripts/fetch-sfx.mjs` 从 Lots of Sounds 获取 CC0 音效，默认保存到 `public/sfx/`。参数见 [素材脚本说明](../../scripts/AGENTS.md)。
+
 新制作与换音直接从 [Freesound](https://freesound.org) 获取 SFX，不再使用共享本地音效库。
 用户指定的音源仍优先。BGM 沿用独立选曲流程，见 [sound-design.md](sound-design.md) §2。
 本模块负责选材、下载与来源记录；钉帧、混音、输出偏移补偿继续按 sound-design 执行。

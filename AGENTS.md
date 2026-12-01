@@ -11,7 +11,8 @@
 - Remotion 自带 ffmpeg，不依赖系统 ffmpeg
 - 渲染产物放 `out/`（已 gitignore）；静态资源放 `public/`
 - 系统字体可用（如 Microsoft YaHei）；`@remotion/google-fonts` 的 Inter 不含中日韩字形
-- `remotion-components/`：本地通用组件库（非 npm 包），可选用，见下节
+- `scripts/`：素材生成、配音时间轴与批量预览脚本，参数见 `scripts/AGENTS.md`
+- `recipes/`：上游镜头配方和制作流程的参考文档，使用方法见 `recipes/README.md`
 - `skills/`：Agent 技能库（Remotion 官方技能 + remotion-bits），见下节
 
 ## 命令
@@ -28,41 +29,6 @@
 入口 `src/index.ts` → `src/Root.tsx`。`Root.tsx` 默认不注册任何合成，新片自行加 `<Composition>`；`npm run compositions` 报 0 个属正常。
 
 新增 Remotion 包用 `npx remotion add <pkg>` 以保证版本一致，`npx remotion versions` 校验。
-
-## 组件库 remotion-components/
-
-本地组件库（不是 npm 包）：`base` 主题/字体、`scene` 背景/外壳/面板、`text` 字幕/气泡/标签/进度条、`code-display` 代码与终端窗口、`chart` 图表、`effects` 粒子特效、`transitions` 转场、`motion` hook、`media` 图标/Lottie/纹理消费件、`audio` 音效播放、`scripts` 素材生成、配音时间轴与批量预览。总目录见 `remotion-components/AGENTS.md`，各分类目录下另有外观说明表。创作规则（成片质量要求、节奏/拍点/构图/反模式）见 `remotion-components/PLAYBOOK.md`；外部配方卡与审美准则全文在 `recipes/`（按需查阅）。
-
-- **按需取用**：它是工具箱不是模板。可以只用一部分、完全不用，也可以把文件拷进 `src/` 后随意改样式、拆件、重组。库的默认外观不构成对创意与设计的约束——方案与组件冲突时改组件。
-- **缺件就自建**：库里没有的组件，或自写的版本更契合当前视频的题材与审美时，直接在 `src/` 里写——库只提供通用底座，不是全集，也不追求预置全部能力。
-- **可直接引用，也可拷进 `src/` 改**：库内跨分类依赖统一写 `../base/theme`，整库原地可解析；`tsconfig.json` 的 include 已含 `remotion-components`，`npm run typecheck` 直接检查整库。想改样式/拆件时整目录拷进 `src/` 再动（拷散文件记得带上 `base/theme.ts` 并改 import）。`code-display/` 内部还依赖 `timeline.ts` 与 `colorize.tsx`；`media/` 免 theme 但素材要先用脚本生成到 public/。
-- **依赖已就绪**：`scripts/stills.mjs` 需要的 `@remotion/bundler`、`@remotion/renderer`（4.0.535）已装并在 package.json 里声明；jsfxr 供自写音效合成脚本使用，msedge-tts 供配音脚本使用。
-- **字体素材**：`base/fonts.ts` 读 `public/fonts/NotoSansSC-VF.ttf`、`NotoSerifSC-VF.ttf`、`CascadiaCode.ttf`，本机 `C:\Windows\Fonts` 三个都在，需要时自行拷入：
-
-  ```bash
-  mkdir -p public/fonts && cp /c/Windows/Fonts/{NotoSansSC-VF,NotoSerifSC-VF,CascadiaCode}.ttf public/fonts/
-  ```
-
-- **素材与音频脚本**（在项目根运行，`--out` 相对当前目录；美术素材不必全靠手画）：
-
-  ```bash
-  node remotion-components/scripts/gen-vo.mjs                                        # 配音：vo/script.json → public/vo/*.mp3 + meta.json（词级时间戳/字幕）
-  node remotion-components/scripts/build-vo-timeline.mjs                             # 时间轴：public/vo/meta.json → src/vo.ts（场景/字幕/卡拉OK/节拍）
-  node remotion-components/scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu  # Iconify 图标 → public/icons（配 media/Icon）
-  node remotion-components/scripts/make-textures.mjs --seed 7                        # 程序化纹理 SVG → public/textures（配 media/Texture）
-  node remotion-components/scripts/fetch-lottie.mjs --url <json直链> --name x --license MIT   # Lottie → public/lottie（配 media/LottieAnim）
-  node remotion-components/scripts/fetch-sfx.mjs --q "notification" --name ding      # CC0 音效样本 → public/sfx/*.mp3（配 Audio）
-  node remotion-components/scripts/stills.mjs --entry src/index.ts --comp <Id> 120 450   # 批量抽预览帧
-  ```
-
-  生成的素材不进 git，按需重跑再生成；来源与许可见各目录下的 licenses.json / manifest.json。配音脚本的输入格式与参数在 `remotion-components/scripts/AGENTS.md` 06/07 节；消费组件（上色/播放/铺底）在 `remotion-components/media/AGENTS.md`，字幕/卡拉OK 在 `remotion-components/text/AGENTS.md`。
-
-- **音频不预置**：库里没有现成音效/配乐文件，每条视频按需要自己准备（消费端汇总见 `remotion-components/audio/AGENTS.md` 03 节）：
-  - 音效：官方 `@remotion/sfx`（已装）提供 32 个免署名直链音效，`import { whoosh } from "@remotion/sfx"` 后 `<Audio src={whoosh}/>` 直接用；`fetch-sfx` 按关键词下载 CC0 样本 mp3（`<Audio src={staticFile("sfx/x.mp3")}/>` 播）；参数化合成走自写脚本（jsfxr 或纯 PCM，git 历史里有 make-audio / make-jsfx 可参考）
-  - BGM：自备放 `public/bgm.wav`（AI 生成 / CC0 音乐包如 Kenney、FreePD），`<Bgm />` 播放并自动淡入淡出
-  - 配音 TTS：`scripts/gen-vo.mjs` + `scripts/build-vo-timeline.mjs`（msedge-tts，免 key，产出 mp3/词级时间戳/字幕/场景时间轴）；需要英文或多语言音色时 `gen-vo.mjs --voices <locale>` 先列音色。ElevenLabs 等付费方案与字幕转录流程见 `skills/remotion-markup/voiceover.md`、`transcribe-captions.md`
-
-- `npm run format` 已用 `.prettierignore` 跳过 `remotion-components/`，不会改写库本体。
 
 ## 技能库 skills/
 

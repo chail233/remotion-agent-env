@@ -13,9 +13,9 @@
 // 输出：public/vo/<id>.mp3 + public/vo/meta.json
 //
 // 用法（项目根运行）：
-//   node remotion-components/scripts/gen-vo.mjs
-//   node remotion-components/scripts/gen-vo.mjs --script vo/script.json --out public/vo
-//   node remotion-components/scripts/gen-vo.mjs --voices zh-CN     # 列出可用音色
+//   node scripts/gen-vo.mjs
+//   node scripts/gen-vo.mjs --script vo/script.json --out public/vo
+//   node scripts/gen-vo.mjs --voices zh-CN     # 列出可用音色
 //
 // 只依赖 msedge-tts（package.json 已声明），无需 Python、无需 API key。
 // 词边界时间戳来自 Edge Read Aloud API；音频格式固定 24kHz/48kbps 单声道 mp3。

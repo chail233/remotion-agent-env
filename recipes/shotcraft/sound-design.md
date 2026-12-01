@@ -1,5 +1,7 @@
 # sound-design — 声音设计
 
+> **RemotionEnv 使用说明**：当前项目可通过 [素材脚本](../../scripts/AGENTS.md) 下载音效到 `public/sfx/`，在合成中用 `@remotion/media` 的 `Audio` 播放。正文的 `public/audio/sfx/` 和清单文件名采用上游约定。
+
 声音是时间线级资产：集中管理 SFX 钉帧表，场景组件不内嵌音频。
 新制作与换音统一从 **Freesound** 搜索、下载，操作见 [sfx-sourcing.md](sfx-sourcing.md)。
 仓库不再维护共享 SFX 库；模板的历史音频只用于原样预览与回归验证。

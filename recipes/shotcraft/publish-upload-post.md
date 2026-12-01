@@ -1,5 +1,7 @@
 # 发布到社交平台：成片 → TikTok / Instagram / YouTube / LinkedIn / X …
 
+> **RemotionEnv 使用说明**：文中的 `publish/upload_post.py` 位于上游仓库。当前项目的渲染产物默认存放在 `out/`。
+
 把交付的 MP4 一次发到 TikTok、Instagram（Reels 或 Stories）、YouTube（含 Shorts）、
 LinkedIn、Facebook、X、Threads、Pinterest、Bluesky，可立即发布或定时发布。
 脚本 `publish/upload_post.py`，通过 [Upload-Post](https://upload-post.com) API 完成，

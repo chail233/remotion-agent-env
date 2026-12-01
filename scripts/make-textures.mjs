@@ -3,11 +3,10 @@
 // 纯代码合成、seed 确定性（同参数永远同产物）、零第三方依赖、无版权素材。不进 git，按需再生成。
 //
 // 用法：
-//   node remotion-components/scripts/make-textures.mjs                          # 全部种类，默认深色调色板
-//   node remotion-components/scripts/make-textures.mjs --kinds mesh,stars --seed 42 \
+//   node scripts/make-textures.mjs                          # 全部种类，默认深色调色板
+//   node scripts/make-textures.mjs --kinds mesh,stars --seed 42 \
 //     --palette "#07080C,#FFB35C,#6FA8FF" --prefix cinema- --out public/textures
 //
-// 渲染端用法见 remotion-components/media/AGENTS.md（<Img>、backgroundImage 或 03 Texture.tsx 铺底）。
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -175,7 +174,7 @@ for (const k of kinds) {
 
 writeFileSync(
   join(outDir, "manifest.json"),
-  JSON.stringify({ generator: "remotion-components/scripts/make-textures.mjs", seed, palette, width: W, height: H, generated: kinds }, null, 2) + "\n",
+  JSON.stringify({ generator: "scripts/make-textures.mjs", seed, palette, width: W, height: H, generated: kinds }, null, 2) + "\n",
   "utf8"
 );
 console.log(`完成 → ${outDir}（manifest.json 记录了 seed 与调色板，改 --seed 可再生成变体）`);

@@ -3,11 +3,10 @@
 // 纯 Node（18+，内置 fetch），无第三方依赖。生成的素材按需再生成，不进 git（.gitignore 已排除 public/icons）。
 //
 // 用法：
-//   node remotion-components/scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react
-//   node remotion-components/scripts/fetch-icons.mjs --out public --icons mdi:home --force   # 覆盖已存在
+//   node scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react
+//   node scripts/fetch-icons.mjs --out public --icons mdi:home --force   # 覆盖已存在
 //
 // 图标选型：https://icon-sets.iconify.design 按集合浏览（Lucide/Tabler/Material…多为 ISC/MIT/Apache-2.0）。
-// 渲染端配套组件：remotion-components/media/01 Icon.tsx（CSS mask 单色上色）。
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
