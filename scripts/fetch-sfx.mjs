@@ -15,8 +15,7 @@
 //   --out      输出根目录（文件落 <out>/sfx/），默认 ./public
 //   --list     只打印搜索结果，不下载
 //   --force    覆盖已存在文件
-// 消费端：下载的是 mp3，Sfx.tsx 只认 .wav——mp3 用 <Audio src={staticFile("sfx/x.mp3")}/> 播
-// （长于 2s 的样本也建议直接 <Audio>，Sfx.tsx 的 120 帧窗口会截断更长的音频）。
+// 下载结果为 MP3，可通过 @remotion/media 的 Audio 播放。
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

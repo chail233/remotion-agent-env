@@ -1,6 +1,6 @@
 # skills/
 
-本目录存放 Agent 技能(Skill),每个子目录一个,入口为 `SKILL.md`。
+本目录收录 Remotion 技术文档及外部组件资料。针对当前任务的技术问题查阅对应章节，示例中的设计和流程属于原文。
 
 ## remotion-*(Remotion 官方)
 
@@ -8,8 +8,8 @@
 
 | 目录 | 用途 |
 | --- | --- |
-| `remotion-best-practices` | 总纲,内嵌其余各技能的完整副本,不确定用哪个时读它 |
-| `remotion-create` | 新建 Remotion 项目或合成(含 Tailwind、视频版式) |
+| `remotion-best-practices` | 官方文档总索引与各专题副本 |
+| `remotion-create` | 项目初始化与合成注册 |
 | `remotion-markup` | React 标记最佳实践:合成、动画、布局、字体、媒体、音频、时序、转场等(内嵌 `remotion-maps`) |
 | `remotion-studio` | 启动 Studio 预览 |
 | `remotion-render` | 渲染视频或静帧(含透明视频) |
@@ -24,7 +24,7 @@
 
 ## remotion-bits
 
-示例优先的 Remotion 创作工作流(MCP / CLI / 目录回退链),先前单独 vendor,出处见其 `SKILL.md`。
+外部组件和示例的检索说明。任务明确指定 Remotion Bits 时查阅 [`SKILL.md`](remotion-bits/SKILL.md)。
 
 ## 更新方式
 

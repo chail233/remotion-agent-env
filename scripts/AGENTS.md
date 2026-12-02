@@ -1,6 +1,6 @@
 # scripts/ — 素材、配音和批量预览
 
-在项目根目录运行这些 Node 脚本，生成素材、配音时间轴或预览帧。
+这些 Node 脚本在项目根目录单独调用。素材、配音参数和时序取自当前任务。下文的默认值描述脚本行为。
 
 网络注意：本机直连部分境外源（如 raw.githubusercontent.com）会报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`（代理 TLS 拦截），加 `NODE_OPTIONS=--use-system-ca` 前缀即用系统证书解决；iconify.design 实测直连无碍。
 
@@ -22,13 +22,13 @@
 node scripts/stills.mjs --entry src/index.ts --comp Main [--scale 0.5] [--out out/stills] 120 450 900
 ```
 
-打包一次连续渲染多个指定帧（默认缩到 0.5 倍），比在 Studio 里拖进度条找画面问题快得多。Agent 校验成片构图时应优先用它。
+每次打包后渲染指定的帧。`--scale` 的默认值为 `0.5`。
 依赖：项目里要装有 `@remotion/bundler`、`@remotion/renderer`（与 remotion 同版本）。
 
 ## 02 fetch-icons.mjs — 拉取 Iconify 图标
 
 ```bash
-node scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react [--out public] [--force]
+node scripts/fetch-icons.mjs --icons <集名:图标名> [--out public] [--force]
 ```
 
 从 `api.iconify.design` 逐个下载 SVG 到 `public/icons/<prefix>-<name>.svg`，并把每个图标集的名称/SPDX 许可合并登记进 `public/icons/licenses.json`（多次调用累积；重复文件默认跳过）。选型浏览 https://icon-sets.iconify.design 。在合成中用 `<Img src={staticFile("icons/图标.svg")} />` 加载。**消费前查一眼 licenses.json 的 license 字段**。
@@ -36,7 +36,7 @@ node scripts/fetch-icons.mjs --icons lucide:rocket lucide:cpu tabler:brand-react
 ## 03 fetch-lottie.mjs — 下载 Lottie 动画
 
 ```bash
-node scripts/fetch-lottie.mjs --url <json直链> --name pulse-dot --license "Lottie Files License" [--out public] [--credit 出处]
+node scripts/fetch-lottie.mjs --url <json直链> --name <文件名> --license "Lottie Files License" [--out public] [--credit 出处]
 ```
 
 下载 → 校验 Lottie 必需字段（v/fr/ip/op/layers）→ 存 `public/lottie/<name>.json`，来源/许可/帧数登记进 `public/lottie/manifest.json`。一次一个动画、清单累积；`--license` 不传会标 UNSET 并警告，正式使用必须补。在合成中用 `@remotion/lottie` 播放。
@@ -45,7 +45,7 @@ node scripts/fetch-lottie.mjs --url <json直链> --name pulse-dot --license "Lot
 
 ```bash
 node scripts/make-textures.mjs [--kinds mesh,halftone,contour,stripes,stars,grid,noise] [--seed 7] \
-  [--palette "#07080C,#FFB35C,#6FA8FF"] [--w 1920 --h 1080] [--prefix cinema-] [--out public/textures]
+  [--palette "<颜色列表>"] [--w <宽度> --h <高度>] [--prefix <前缀>] [--out public/textures]
 ```
 
 零依赖纯 SVG 生成，7 种纹理：`mesh`（多团模糊色斑渐变底）、`halftone`（波纹圆点阵）、`contour`（等高线）、`stripes`（斜条纹）、`stars`（星点尘埃场）、`grid`（蓝图方格，透明底）、`noise`（220px 胶片颗粒 tile）。同 seed 同产物（mulberry32），`public/textures/manifest.json` 记录参数；换 `--seed`/`--palette` 出变体。用 CSS 背景加载纹理，noise 可平铺，其余可用 `background-size: cover`。要新纹理种类：在脚本的 `gens` 表里加一个生成函数即可，其余（参数/落盘/清单）都是现成的；脚本本身也鼓励拷出去改。
@@ -53,9 +53,8 @@ node scripts/make-textures.mjs [--kinds mesh,halftone,contour,stripes,stars,grid
 ## 05 fetch-sfx.mjs — 下载 CC0 音效样本
 
 ```bash
-node scripts/fetch-sfx.mjs --q "notification ding" --list                    # 只看搜索结果
-node scripts/fetch-sfx.mjs --q "notification ding" --name ding               # 下载第 0 个 → public/sfx/ding.mp3
-node scripts/fetch-sfx.mjs --id fs-11587 --name microwave-ding               # 按 id 直下
+node scripts/fetch-sfx.mjs --q "<关键词>" --list
+node scripts/fetch-sfx.mjs --id <样本 ID> --name <文件名>
 ```
 
 | 参数 | 说明 |
@@ -82,18 +81,11 @@ node scripts/gen-vo.mjs --voices zh-CN     # 列出可用音色（zh-CN / en-US 
 
 ```json
 {
-  "voice": "zh-CN-XiaoxiaoNeural",
-  "rate": "+10%",
-  "fps": 30,
+  "voice": "<音色 ShortName>",
   "scenes": [
     {
       "id": "s01",
-      "title": "钩子",
-      "text": "你的电脑，不会掷骰子。",
-      "lead": 26,
-      "tail": 46,
-      "transition": 20,
-      "beats": { "titleAt": ["骰子", 2.4] }
+      "text": "<当前场景的旁白>"
     }
   ]
 }
@@ -123,5 +115,5 @@ node scripts/build-vo-timeline.mjs [--meta public/vo/meta.json] [--out src/vo.ts
 | `BEATS` | `Record<场景id, Record<锚点名, 场景本地帧>>`：由词 token 自动对齐 |
 
 - 默认参数：`lead=26`、`tail=46`、`transition=20` 帧；最后一场转场恒为 0
-- `beats` 写法 `{ "titleAt": ["骰子", 2.4] }`：先精确匹配词 token，再退化为包含，找不到用兜底秒数；换配音后锚点自动跟随
+- `beats` 写法 `{ "titleAt": ["<旁白关键词>", 2.4] }`：先精确匹配词 token，再退化为包含，找不到用兜底秒数；换配音后锚点自动跟随
 - 生成文件默认 `src/vo.ts`，头部标注 AUTO-GENERATED；不要手改，重跑 06 + 07 即可

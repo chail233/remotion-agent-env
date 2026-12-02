@@ -5,7 +5,7 @@
 //     "voice": "zh-CN-XiaoxiaoNeural", "rate": "+10%", "pitch": "+0Hz", "volume": "+0%",
 //     "fps": 30, "captionMaxChars": 26,          // 后两项可选
 //     "scenes": [
-//       { "id": "s01", "title": "钩子", "text": "……",
+//       { "id": "s01", "title": "<场景标题>", "text": "……",
 //         "lead": 26, "tail": 46, "transition": 20,   // 时间轴参数，可选
 //         "beats": { "hitAt": ["关键词", 3.2] } }      // 词级节拍锚点，可选
 //     ]
